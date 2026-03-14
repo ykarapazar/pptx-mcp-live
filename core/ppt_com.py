@@ -4,6 +4,7 @@ Provides get_ppt_app() and find_presentation() for all ppt_live_* tools.
 """
 import os
 import sys
+import unicodedata
 
 
 def get_ppt_app():
@@ -30,10 +31,10 @@ def find_presentation(ppt_app, filename=None):
         raise ValueError("No presentations are open in PowerPoint")
     if not filename:
         return ppt_app.ActivePresentation
-    target = os.path.basename(filename).lower()
+    target = unicodedata.normalize('NFC', os.path.basename(filename)).lower()
     for i in range(1, ppt_app.Presentations.Count + 1):
         pres = ppt_app.Presentations(i)
-        if pres.Name.lower() == target:
+        if unicodedata.normalize('NFC', pres.Name).lower() == target:
             return pres
     open_list = [ppt_app.Presentations(i).Name
                  for i in range(1, ppt_app.Presentations.Count + 1)]
